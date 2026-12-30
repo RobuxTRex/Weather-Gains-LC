@@ -1,0 +1,23 @@
+# Build output
+/bin/
+/obj/
+
+# Rider settings
+*.DotSettings.user
+/.idea/**/workspace.xml
+/.idea/**/usage.statistics.xml
+/.idea/**/shelf/
+/.idea/**/markdown.xml
+
+# Local files
+/.idea/**/httpRequests/
+/.idea/**/queries/
+/.idea/**/dataSources/
+/.idea/**/dataSources.local.xml
+
+# Rider metadata
+/.idea/**/modules.xml
+/.idea/**/contentModel.xml
+/.idea/**/projectSettingsUpdater.xml
+/.idea/**/.idea.WeatherGains.iml
+/.idea/**/riderModule.iml
