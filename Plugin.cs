@@ -6,12 +6,22 @@ namespace WeatherGains;
 [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
 public class Plugin : BaseUnityPlugin
 {
-    internal static new ManualLogSource Logger;
-        
+    internal static BepConfig BepConfig { get; private set; } = null!;
+    internal new static ManualLogSource Logger { get; set; } = null!;
+    
     private void Awake()
     {
-        // Plugin startup logic
         Logger = base.Logger;
-        Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
+
+        BepConfig = new BepConfig(base.Config);
+        
+        // Disable the plugin if not enabled in config
+        if (!BepConfig.PluginEnabled.Value)
+        {
+            Logger.LogMessage($"{PluginInfo.Name} is disabled; unloading!");
+            return;
+        }
+        
+        Logger.LogMessage($"{PluginInfo.Name} is loaded!");
     }
 }
