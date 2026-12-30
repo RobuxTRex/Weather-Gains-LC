@@ -1,5 +1,6 @@
 ﻿using BepInEx;
 using BepInEx.Logging;
+using HarmonyLib;
 
 namespace WeatherGains;
 
@@ -8,6 +9,8 @@ public class Plugin : BaseUnityPlugin
 {
     internal static BepConfig BepConfig { get; private set; } = null!;
     internal new static ManualLogSource Logger { get; private set; } = null!;
+    
+    private static Harmony Harmony { get; } = new(PluginInfo.Guid);
     
     private void Awake()
     {
@@ -24,6 +27,15 @@ public class Plugin : BaseUnityPlugin
             return;
         }
         
+        Patch();
+        
         Logger.LogMessage($"{PluginInfo.Name} is loaded!");
+    }
+
+    private static void Patch()
+    {
+        DebugTools.LogDebug("Applying HarmonyX patches...");
+        Harmony.PatchAll();
+        DebugTools.LogDebug($"Successfully applied HarmonyX patches to HID '{Harmony.Id}'!");
     }
 }
