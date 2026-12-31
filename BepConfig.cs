@@ -1,27 +1,27 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using WeatherGains.General;
 
 namespace WeatherGains;
 
 /// <summary>
-/// The quality and quantity modifiers (multipliers) applied to the base weather type modifier,
-/// per level, for scrap amount and value.
+/// A quality and quantity modifier (multiplier) pair in the form of configuration entries.
 /// </summary>
-internal struct LevelModifierGroup
+internal struct ScrapModifierConfigPair
 {
     /// <summary>
-    /// The multiplier to the base weather type modifier for scrap quality (value).
+    /// The multiplier for scrap quality (value).
     /// </summary>
     internal ConfigEntry<float> QualityModifier { get; set; }
     
     /// <summary>
-    /// The multiplier to the base weather type modifier for scrap quantity (amount).
+    /// The multiplier for scrap quantity (amount).
     /// </summary>
     internal ConfigEntry<float> QuantityModifier { get; set; }
 }
 
-internal enum LevelModifierType
+internal enum ScrapModifierType
 {
     /// <summary>
     /// Modifier that impacts the quality of scrap.
@@ -42,17 +42,15 @@ internal class BepConfig
 
     internal ConfigEntry<int> ConfigVersion;
 
-    internal Dictionary<IndexedLevel, LevelModifierGroup> LevelModifiers = [];
+    internal readonly Dictionary<IndexedLevel, ScrapModifierConfigPair> LevelModifiers = [];
+    internal readonly Dictionary<LevelWeatherType, ScrapModifierConfigPair> WeatherModifiers = [];
     
     private const int Version = 3;
 
-    private const string DebugSectionLabel = "Debug";
     private const string GeneralSectionLabel = "General";
+    private const string DebugSectionLabel = "Debug";
+    private const string WeatherSectionLabel = "Weather";
     private const string LevelSectionLabel = "Levels";
-
-    private const string QualityModifierDescription = "Modifier for the value of scrap spawned on this level.";
-    private const string QuantityModifierDescription = "Modifier for the amount of scrap spawned on this level.";
-                                                      
     
     private readonly ConfigFile _config;
 
@@ -90,11 +88,24 @@ internal class BepConfig
         if (LevelModifiers.ContainsKey(level))
             return;
         
+        // Retrieve the default modifier for this level; 1/1 if not found
+        var exists = ModifierManager.DefaultLevelModifier.TryGetValue(level.riskDegree, out var defaultModifier);
+        if (!exists)
+            defaultModifier = new ScrapModifierRawPair(1f, 1f);
+        
         // Bind for quantity and quality modifiers for this level
-        LevelModifiers[level] = new LevelModifierGroup
+        LevelModifiers[level] = new ScrapModifierConfigPair
         {
-            QualityModifier = BindModifier(level, LevelModifierType.Quality),
-            QuantityModifier = BindModifier(level, LevelModifierType.Quantity)
+            QualityModifier = BindLevelModifier(
+                level, 
+                ScrapModifierType.Quality, 
+                defaultModifier.QualityModifier
+            ),
+            QuantityModifier = BindLevelModifier(
+                level, 
+                ScrapModifierType.Quantity, 
+                defaultModifier.QuantityModifier
+            ),
         };
     }
 
@@ -134,24 +145,67 @@ internal class BepConfig
                 new AcceptableValueRange<int>(2, 3)
             )
         );
+        
+        // WEATHER
+        
+        // Bind base modifiers for each weather type
+        foreach (LevelWeatherType weather in Enum.GetValues(typeof(LevelWeatherType)))
+        {
+            var defaultModifier = ModifierManager.DefaultWeatherModifier[weather];
+
+            WeatherModifiers[weather] = new ScrapModifierConfigPair()
+            {
+                QualityModifier = BindWeatherModifier(
+                    weather,
+                    ScrapModifierType.Quality,
+                    defaultModifier.QualityModifier
+                ),
+                QuantityModifier = BindWeatherModifier(
+                    weather,
+                    ScrapModifierType.Quantity,
+                    defaultModifier.QuantityModifier
+                )
+            };
+        }
     }
 
-    private ConfigEntry<float> BindModifier(
+    private ConfigEntry<float> BindLevelModifier(
         IndexedLevel indexedLevel, 
-        LevelModifierType type
+        ScrapModifierType type,
+        float defaultValue
     )
     {
-        var baseDescription =
-            type == LevelModifierType.Quality ? QualityModifierDescription : QuantityModifierDescription;
+        var typeString =
+            type == ScrapModifierType.Quality ? "value" : "amount";
         
         return _config.Bind(
             new ConfigDefinition(LevelSectionLabel, $"{indexedLevel.levelName}_{type}_Modifier"),
-            1f, // TODO: this will be changed to the default for the indexedLevel.riskDegree
+            defaultValue,
             new ConfigDescription(
-                baseDescription + "\nThis is a multiplier on top of that for the active weather.",
+                $"Modifier for the {typeString} of scrap spawned on this level." + 
+                "\nThis is a multiplier on top of that for the active weather.",
                 new AcceptableValueRange<float>(0.1f, 10f)
             )
         );
     }
     
+    private ConfigEntry<float> BindWeatherModifier(
+        LevelWeatherType weatherType, 
+        ScrapModifierType type,
+        float defaultValue
+    )
+    {
+        // TODO: code reusability here?
+        var typeString =
+            type == ScrapModifierType.Quality ? "value" : "amount";
+        
+        return _config.Bind(
+            new ConfigDefinition(WeatherSectionLabel, $"{weatherType.ToString()}_{type}_Base_Modifier"),
+            defaultValue,
+            new ConfigDescription(
+                $"Base modifier for the {typeString} of scrap spawned when this weather is active.",
+                new AcceptableValueRange<float>(0.1f, 10f)
+            )
+        );
+    }
 }
