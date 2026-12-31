@@ -8,16 +8,16 @@ namespace WeatherGains.General;
 /// </summary>
 internal struct IndexedLevel
 {
-    public readonly string levelSlug;
-    public readonly string levelName;
+    public readonly string LevelSlug;
+    public readonly string LevelName;
 
-    public readonly string riskDegree;
+    public readonly string RiskDegree;
 
     internal IndexedLevel(string levelSlug, string levelName, string riskDegree)
     {
-        this.levelSlug = levelSlug;
-        this.levelName = levelName.Replace(" ", ""); // No spaces for configuration compatibility
-        this.riskDegree = riskDegree;
+        this.LevelSlug = levelSlug;
+        this.LevelName = levelName.Replace(" ", ""); // No spaces for configuration compatibility
+        this.RiskDegree = riskDegree;
     }
 }
 
@@ -38,7 +38,7 @@ internal static class LevelStore
     /// <returns>The IndexedLevel struct for the associated level, if found.</returns>
     internal static IndexedLevel? GetLevel(string levelSlug)
     {
-        foreach (var level in Levels.Where(l => l.levelSlug == levelSlug))
+        foreach (var level in Levels.Where(l => l.LevelSlug == levelSlug))
             return level;
 
         return null;
@@ -76,7 +76,7 @@ internal static class LevelStore
     /// <param name="level">Level to add to the store and bind to the config.</param>
     internal static void IndexLevel(IndexedLevel level)
     {
-        DebugTools.LogDebug($"Adding level slug '{level.levelSlug}' to the level store.");
+        DebugTools.LogDebug($"Adding level slug '{level.LevelSlug}' to the level store.");
         Levels.Add(level);
         
         Plugin.BepConfig.RefreshModifier(level);

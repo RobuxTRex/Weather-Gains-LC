@@ -19,6 +19,19 @@ internal struct ScrapModifierConfigPair
     /// The multiplier for scrap quantity (amount).
     /// </summary>
     internal ConfigEntry<float> QuantityModifier { get; set; }
+
+    /// <summary>
+    /// Unwraps the value present in each config entry in the pair and returns the values as a raw pair.
+    /// </summary>
+    /// <returns>The unboxed raw modifier pair.</returns>
+    internal ScrapModifierRawPair ToRawPair()
+    {
+        return new ScrapModifierRawPair
+        {
+            QualityModifier = this.QualityModifier.Value,
+            QuantityModifier = this.QuantityModifier.Value,
+        };
+    }
 }
 
 internal enum ScrapModifierType
@@ -83,13 +96,13 @@ internal class BepConfig
     /// </summary>
     internal void RefreshModifier(IndexedLevel level)
     {
-        DebugTools.LogDebug($"Binding indexed level {level.levelSlug} to config!");
+        DebugTools.LogDebug($"Binding indexed level {level.LevelSlug} to config!");
         // Ensure we aren't inserting a duplicate level entry
         if (LevelModifiers.ContainsKey(level))
             return;
         
         // Retrieve the default modifier for this level; 1/1 if not found
-        var exists = ModifierManager.DefaultLevelModifier.TryGetValue(level.riskDegree, out var defaultModifier);
+        var exists = ModifierManager.DefaultLevelModifier.TryGetValue(level.RiskDegree, out var defaultModifier);
         if (!exists)
             defaultModifier = new ScrapModifierRawPair(1f, 1f);
         
@@ -179,7 +192,7 @@ internal class BepConfig
             type == ScrapModifierType.Quality ? "value" : "amount";
         
         return _config.Bind(
-            new ConfigDefinition(LevelSectionLabel, $"{indexedLevel.levelName}_{type}_Modifier"),
+            new ConfigDefinition(LevelSectionLabel, $"{indexedLevel.LevelName}_{type}_Modifier"),
             defaultValue,
             new ConfigDescription(
                 $"Modifier for the {typeString} of scrap spawned on this level." + 
