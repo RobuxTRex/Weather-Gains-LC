@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace WeatherGains.General;
 
@@ -28,8 +29,8 @@ internal struct IndexedLevel
 /// </summary>
 internal static class LevelStore
 {
-    internal static IndexedLevel[] Levels { get; } = [];
-
+    internal static List<IndexedLevel> Levels { get; } = new ();
+    
     /// <summary>
     /// Retrieves an IndexedLevel from the store using the level's slug.
     /// </summary>
@@ -37,11 +38,8 @@ internal static class LevelStore
     /// <returns>The IndexedLevel struct for the associated level, if found.</returns>
     internal static IndexedLevel? GetLevel(string levelSlug)
     {
-        foreach (var level in Levels)
-        {
-            if (level.levelSlug == levelSlug)
-                return level;
-        }
+        foreach (var level in Levels.Where(l => l.levelSlug == levelSlug))
+            return level;
 
         return null;
     }
@@ -79,7 +77,7 @@ internal static class LevelStore
     internal static void IndexLevel(IndexedLevel level)
     {
         DebugTools.LogDebug($"Adding level slug '{level.levelSlug}' to the level store.");
-        Levels.AddItem(level);
+        Levels.Add(level);
         
         Plugin.BepConfig.RefreshModifier(level);
     }
