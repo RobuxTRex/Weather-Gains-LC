@@ -23,6 +23,7 @@
   
   <ItemGroup>
     <Reference Include="Assembly-CSharp" HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\Assembly-CSharp.dll" />
+    <Reference Include="Unity.Netcode.Runtime" HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\Unity.Netcode.Runtime.dll" />
     <Reference Include="UnityEngine.CoreModule" HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\UnityEngine.CoreModule.dll" />
     <Reference Include="netstandard" HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\netstandard.dll" />
   </ItemGroup>
