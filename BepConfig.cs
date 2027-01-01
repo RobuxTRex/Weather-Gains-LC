@@ -14,7 +14,7 @@ internal struct ScrapModifierConfigPair
     /// The multiplier for scrap quality (value).
     /// </summary>
     internal ConfigEntry<float> QualityModifier { get; set; }
-    
+
     /// <summary>
     /// The multiplier for scrap quantity (amount).
     /// </summary>
@@ -40,7 +40,7 @@ internal enum ScrapModifierType
     /// Modifier that impacts the quality of scrap.
     /// </summary>
     Quality,
-    
+
     /// <summary>
     /// Modifier that impacts the quantity of scrap.
     /// </summary>
@@ -49,22 +49,21 @@ internal enum ScrapModifierType
 
 internal class BepConfig
 {
-    internal ConfigEntry<bool>
-        PluginEnabled,
+    internal ConfigEntry<bool> PluginEnabled,
         DebugEnabled;
 
     internal ConfigEntry<int> ConfigVersion;
 
     internal readonly Dictionary<IndexedLevel, ScrapModifierConfigPair> LevelModifiers = [];
     internal readonly Dictionary<LevelWeatherType, ScrapModifierConfigPair> WeatherModifiers = [];
-    
+
     private const int Version = 3;
 
     private const string GeneralSectionLabel = "General";
     private const string DebugSectionLabel = "Debug";
     private const string WeatherSectionLabel = "Weather";
     private const string LevelSectionLabel = "Levels";
-    
+
     private readonly ConfigFile _config;
 
     internal BepConfig(ConfigFile config)
@@ -90,7 +89,7 @@ internal class BepConfig
 
         _config.Save();
     }
-    
+
     /// <summary>
     /// Writes and rebinds scrap modifiers to the config for a singular active level.
     /// </summary>
@@ -100,23 +99,26 @@ internal class BepConfig
         // Ensure we aren't inserting a duplicate level entry
         if (LevelModifiers.ContainsKey(level))
             return;
-        
+
         // Retrieve the default modifier for this level; 1/1 if not found
-        var exists = ModifierManager.DefaultLevelModifier.TryGetValue(level.RiskDegree, out var defaultModifier);
+        var exists = ModifierManager.DefaultLevelModifier.TryGetValue(
+            level.RiskDegree,
+            out var defaultModifier
+        );
         if (!exists)
             defaultModifier = new ScrapModifierRawPair(1f, 1f);
-        
+
         // Bind for quantity and quality modifiers for this level
         LevelModifiers[level] = new ScrapModifierConfigPair
         {
             QualityModifier = BindLevelModifier(
-                level, 
-                ScrapModifierType.Quality, 
+                level,
+                ScrapModifierType.Quality,
                 defaultModifier.QualityModifier
             ),
             QuantityModifier = BindLevelModifier(
-                level, 
-                ScrapModifierType.Quantity, 
+                level,
+                ScrapModifierType.Quantity,
                 defaultModifier.QuantityModifier
             ),
         };
@@ -125,42 +127,42 @@ internal class BepConfig
     private void BindConfig()
     {
         // GENERAL
-        
+
         // enabled
         PluginEnabled = _config.Bind(
             new ConfigDefinition(GeneralSectionLabel, "Enabled"),
             true,
             new ConfigDescription(
-                "Determines whether the plugin will apply scrap modifiers. " +
-                "If disabled, the plugin will not function."
+                "Determines whether the plugin will apply scrap modifiers. "
+                    + "If disabled, the plugin will not function."
             )
         );
-        
+
         // debug_mode
         DebugEnabled = _config.Bind(
             new ConfigDefinition(GeneralSectionLabel, "Debug"),
             false,
             new ConfigDescription(
-                "Logs developer information for debugging. " +
-                "If you don't explicitly need this, don't enable it!"
+                "Logs developer information for debugging. "
+                    + "If you don't explicitly need this, don't enable it!"
             )
         );
-        
+
         // DEBUG
-        
+
         // config_version
         ConfigVersion = _config.Bind(
             new ConfigDefinition(DebugSectionLabel, "Edition"),
             Version,
             new ConfigDescription(
-                "The version of this config - used for migrating older versions safely. " +
-                "!! DO NOT MODIFY !!", 
+                "The version of this config - used for migrating older versions safely. "
+                    + "!! DO NOT MODIFY !!",
                 new AcceptableValueList<int>(3)
             )
         );
-        
+
         // WEATHER
-        
+
         // Bind base modifiers for each weather type
         foreach (LevelWeatherType weather in Enum.GetValues(typeof(LevelWeatherType)))
         {
@@ -177,43 +179,44 @@ internal class BepConfig
                     weather,
                     ScrapModifierType.Quantity,
                     defaultModifier.QuantityModifier
-                )
+                ),
             };
         }
     }
 
     private ConfigEntry<float> BindLevelModifier(
-        IndexedLevel indexedLevel, 
+        IndexedLevel indexedLevel,
         ScrapModifierType type,
         float defaultValue
     )
     {
-        var typeString =
-            type == ScrapModifierType.Quality ? "value" : "amount";
-        
+        var typeString = type == ScrapModifierType.Quality ? "value" : "amount";
+
         return _config.Bind(
             new ConfigDefinition(LevelSectionLabel, $"{indexedLevel.LevelName}_{type}_Modifier"),
             defaultValue,
             new ConfigDescription(
-                $"Modifier for the {typeString} of scrap spawned on this level." + 
-                "\nThis is a multiplier on top of that for the active weather.",
+                $"Modifier for the {typeString} of scrap spawned on this level."
+                    + "\nThis is a multiplier on top of that for the active weather.",
                 new AcceptableValueRange<float>(0.1f, 10f)
             )
         );
     }
-    
+
     private ConfigEntry<float> BindWeatherModifier(
-        LevelWeatherType weatherType, 
+        LevelWeatherType weatherType,
         ScrapModifierType type,
         float defaultValue
     )
     {
         // TODO: code reusability here?
-        var typeString =
-            type == ScrapModifierType.Quality ? "value" : "amount";
-        
+        var typeString = type == ScrapModifierType.Quality ? "value" : "amount";
+
         return _config.Bind(
-            new ConfigDefinition(WeatherSectionLabel, $"{weatherType.ToString()}_{type}_Base_Modifier"),
+            new ConfigDefinition(
+                WeatherSectionLabel,
+                $"{weatherType.ToString()}_{type}_Base_Modifier"
+            ),
             defaultValue,
             new ConfigDescription(
                 $"Base modifier for the {typeString} of scrap spawned when this weather is active.",

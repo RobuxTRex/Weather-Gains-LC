@@ -19,11 +19,13 @@ public class RedLocustBeesModifier
 
     [HarmonyPatch("SpawnHiveNearEnemy")]
     [HarmonyPriority(Priority.First)]
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    private static IEnumerable<CodeInstruction> Transpiler(
+        IEnumerable<CodeInstruction> instructions
+    )
     {
         // Convert the IL instructions into a list.
         var codes = new List<CodeInstruction>(instructions);
-        
+
         // Retrieve the method info for the quality modifier getter.
         var modifier = AccessTools.Method(
             typeof(RedLocustBeesModifier),
@@ -34,9 +36,9 @@ public class RedLocustBeesModifier
         {
             Plugin.Logger.LogWarning(
                 "Unable to find the quality modifier property from the static getter! "
-                + "Please report this on GitHub!"
+                    + "Please report this on GitHub!"
             );
-            
+
             return codes;
         }
 
@@ -46,36 +48,33 @@ public class RedLocustBeesModifier
         {
             Plugin.Logger.LogWarning(
                 "Unable to find index to inject IL into bee transpiler! "
-                + "This means that bees will not be impacted by quality modifiers."
+                    + "This means that bees will not be impacted by quality modifiers."
             );
-            
+
             return codes;
         }
-        
-        // Inject the quality modifier logic into the IL. 
+
+        // Inject the quality modifier logic into the IL.
         var injectedInstructions = new List<CodeInstruction>
         {
             // Access local variable hiveScrapValue.
-            new (OpCodes.Ldloc_S, (byte) 0x04), // Pushes the hiveScrapValue onto the stack as an int32.
-            new (OpCodes.Conv_R4), // Converts hiveScrapValue into a float32.
-            
+            new(OpCodes.Ldloc_S, (byte)0x04), // Pushes the hiveScrapValue onto the stack as an int32.
+            new(OpCodes.Conv_R4), // Converts hiveScrapValue into a float32.
             // Inject static QualityModifier property.
-            new (OpCodes.Call, modifier), // Injects value modifier into IL; pushes float32 onto the stack.
-            
+            new(OpCodes.Call, modifier), // Injects value modifier into IL; pushes float32 onto the stack.
             // Perform the multiplication operation - produces a float32.
-            new (OpCodes.Mul), // Performs: hiveScrapValue * modifier (float32)
-            
+            new(OpCodes.Mul), // Performs: hiveScrapValue * modifier (float32)
             // Load the calculation result back into hiveScrapValue.
-            new (OpCodes.Conv_I4), // Converts the result back into an int32 - truncates value towards zero.
-            new (OpCodes.Stloc_S, (byte) 0x04), // Pops the calculation result back into hiveScrapValue.
+            new(OpCodes.Conv_I4), // Converts the result back into an int32 - truncates value towards zero.
+            new(OpCodes.Stloc_S, (byte)0x04), // Pops the calculation result back into hiveScrapValue.
         };
-        
+
         // Redirect branches targeting original instructions to the injected instructions.
         injectedInstructions[0].labels.AddRange(codes[index].labels);
         codes[index].labels.Clear();
 
         codes.InsertRange(index, injectedInstructions);
-        
+
         return codes;
     }
 
@@ -93,7 +92,8 @@ public class RedLocustBeesModifier
                 codes[i].opcode != OpCodes.Ldc_I4
                 || codes[i + 1].opcode != OpCodes.Callvirt
                 || codes[i + 2].opcode != OpCodes.Stloc_S
-            ) continue;
+            )
+                continue;
 
             index = i + 3;
             return true;

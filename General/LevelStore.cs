@@ -29,8 +29,8 @@ internal struct IndexedLevel
 /// </summary>
 internal static class LevelStore
 {
-    internal static List<IndexedLevel> Levels { get; } = new ();
-    
+    internal static List<IndexedLevel> Levels { get; } = new();
+
     /// <summary>
     /// Retrieves an IndexedLevel from the store using the level's slug.
     /// </summary>
@@ -43,7 +43,7 @@ internal static class LevelStore
 
         return null;
     }
-    
+
     /// <summary>
     /// Constructs an IndexedLevel struct and adds it to the level store.
     /// </summary>
@@ -55,7 +55,7 @@ internal static class LevelStore
         var level = new IndexedLevel(levelSlug, levelName, riskDegree);
         IndexLevel(level);
     }
-    
+
     /// <summary>
     /// Constructs an IndexedLevel struct with the level's data and adds it to the level store.
     /// </summary>
@@ -78,8 +78,7 @@ internal static class LevelStore
     {
         DebugTools.LogDebug($"Adding level slug '{level.LevelSlug}' to the level store.");
         Levels.Add(level);
-        
+
         Plugin.BepConfig.RefreshModifier(level);
     }
-    
 }

@@ -11,14 +11,14 @@ public class ScrapModifier
     /// <summary>
     /// The currently applied modifier.
     /// </summary>
-    public static ScrapModifierRawPair ActiveModifier { get; private set; } = new (1f, 1f);
+    public static ScrapModifierRawPair ActiveModifier { get; private set; } = new(1f, 1f);
 
     /// <summary>
     /// The last modifier to be applied.
     /// This may or may not be actively in effect.
     /// </summary>
     public static ScrapModifierRawPair PreviousModifier { get; private set; } = ActiveModifier;
-    
+
     /// <summary>
     /// Applies the modifier to this level.
     /// This is executed first so any other mods' modifiers can be calculated correctly.
@@ -30,25 +30,25 @@ public class ScrapModifier
     {
         // Get the modifiers for this level.
         var modifiers = ModifierManager.GetModifierPairForLevel(__instance.currentLevel);
-        
+
         // Apply the modifiers to the level.
         ActiveModifier = modifiers;
         PreviousModifier = modifiers;
         __instance.scrapAmountMultiplier *= modifiers.QuantityModifier;
         __instance.scrapValueMultiplier *= modifiers.QualityModifier;
-        
+
         // Log to output.
         Plugin.Logger.LogMessage(
-            "Successfully applied a quality and quantity modifier of " + 
-            $"{ActiveModifier} to {__instance.currentLevel.PlanetName}."
+            "Successfully applied a quality and quantity modifier of "
+                + $"{ActiveModifier} to {__instance.currentLevel.PlanetName}."
         );
-        
+
         DebugTools.LogDebug(
-            $"{__instance.currentLevel.PlanetName} new modifier: " +
-            $"{__instance.scrapValueMultiplier}x, {__instance.scrapAmountMultiplier}x."
+            $"{__instance.currentLevel.PlanetName} new modifier: "
+                + $"{__instance.scrapValueMultiplier}x, {__instance.scrapAmountMultiplier}x."
         );
     }
-    
+
     /// <summary>
     /// Removes the active modifier applied to this level.
     /// This is executed last in case another mod patches this and divides the multiplier by its own
@@ -64,15 +64,15 @@ public class ScrapModifier
         __instance.scrapValueMultiplier /= ActiveModifier.QualityModifier;
 
         ActiveModifier = new ScrapModifierRawPair(1f, 1f);
-        
+
         // Log to output.
         Plugin.Logger.LogMessage(
             $"Successfully removed modifiers from {__instance.currentLevel.PlanetName}."
         );
-        
+
         DebugTools.LogDebug(
-            $"{__instance.currentLevel.PlanetName} new modifier: " +
-            $"{__instance.scrapValueMultiplier}x, {__instance.scrapAmountMultiplier}x."
+            $"{__instance.currentLevel.PlanetName} new modifier: "
+                + $"{__instance.scrapValueMultiplier}x, {__instance.scrapAmountMultiplier}x."
         );
     }
 }

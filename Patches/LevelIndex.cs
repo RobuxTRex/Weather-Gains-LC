@@ -28,5 +28,4 @@ public class LevelIndex
             LevelStore.IndexLevel(moon);
         }
     }
-    
 }

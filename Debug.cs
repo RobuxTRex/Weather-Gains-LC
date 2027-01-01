@@ -15,10 +15,10 @@ internal static class DebugTools
         // the config is configured
         if (Plugin.BepConfig?.DebugEnabled?.Value != true)
             return;
-        
+
         if (Plugin.Logger == null)
             return;
-        
+
         // Log to output in debug mode
         Plugin.Logger.LogMessage(msg);
     }
