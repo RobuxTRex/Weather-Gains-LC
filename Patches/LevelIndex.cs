@@ -11,6 +11,7 @@ public class LevelIndex
 {
     [HarmonyPatch("Awake")]
     [HarmonyPrefix]
+    [HarmonyPriority(Priority.Last)]
     private static void Awake(StartOfRound __instance)
     {
         var moons = __instance.levels;
@@ -18,8 +19,11 @@ public class LevelIndex
         {
             // Ensure we do not index the company building!
             if (moon.maxScrap < 1 || !moon.planetHasTime)
+            {
+                DebugTools.LogDebug($"Skipped inapplicable level: {moon.PlanetName}.");
                 continue;
-            
+            }
+
             DebugTools.LogDebug($"Found indexable level: {moon.PlanetName}.");
             LevelStore.IndexLevel(moon);
         }
