@@ -13,6 +13,12 @@
     <RootNamespace>WeatherGains</RootNamespace>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- You may override this on your command line, or through your own environment! -->
+    <GameDirManaged Condition="'$(GameDirManaged)' == ''"
+      >E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed</GameDirManaged>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
     <PackageReference Include="BepInEx.Core" Version="5.*" />
@@ -20,26 +26,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference
-      Include="Assembly-CSharp"
-      HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\Assembly-CSharp.dll"
-    />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDirManaged)\Assembly-CSharp.dll" />
     <Reference
       Include="Unity.Netcode.Runtime"
-      HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\Unity.Netcode.Runtime.dll"
+      HintPath="$(GameDirManaged)\Unity.Netcode.Runtime.dll"
     />
     <Reference
       Include="UnityEngine.CoreModule"
-      HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\UnityEngine.CoreModule.dll"
+      HintPath="$(GameDirManaged)\UnityEngine.CoreModule.dll"
     />
-    <Reference
-      Include="UnityEngine"
-      HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\UnityEngine.dll"
-    />
-    <Reference
-      Include="netstandard"
-      HintPath="E:\UnityMods\LethalCompany\v81\Lethal Company_Data\Managed\netstandard.dll"
-    />
+    <Reference Include="UnityEngine" HintPath="$(GameDirManaged)\UnityEngine.dll" />
+    <Reference Include="netstandard" HintPath="$(GameDirManaged)\netstandard.dll" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
