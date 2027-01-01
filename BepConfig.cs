@@ -155,7 +155,7 @@ internal class BepConfig
             new ConfigDescription(
                 "The version of this config - used for migrating older versions safely. " +
                 "!! DO NOT MODIFY !!", 
-                new AcceptableValueRange<int>(2, 3)
+                new AcceptableValueList<int>(3)
             )
         );
         
