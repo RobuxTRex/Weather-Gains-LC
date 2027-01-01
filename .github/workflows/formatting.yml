@@ -1,0 +1,14 @@
+﻿name: Validate Formatting
+
+on:
+  pull_request:
+    branches: [ main ]
+    
+jobs:
+  check_formatting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          dotnet tool restore
+          dotnet csharpier check .

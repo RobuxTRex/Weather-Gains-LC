@@ -46,4 +46,9 @@
       PrivateAssets="all"
     />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include=".config\dotnet-tools.json" />
+    <Content Include=".github\workflows\formatting.yml" />
+  </ItemGroup>
 </Project>
