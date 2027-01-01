@@ -1,4 +1,15 @@
-﻿namespace WeatherGains;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: PluginInfo.cs
+ * Authors: @sulphurmeow
+ * Description: Metadata for the plugin.
+ */
+
+namespace WeatherGains;
 
 public static class PluginInfo
 {

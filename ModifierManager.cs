@@ -1,4 +1,15 @@
-﻿using System.Collections.Generic;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: ModifierManager.cs
+ * Authors: @sulphurmeow
+ * Description: Manages retrieving and computing quality and quantity modifiers for levels and weather types.
+ */
+
+using System.Collections.Generic;
 using WeatherGains.General;
 
 namespace WeatherGains;

@@ -1,4 +1,15 @@
-﻿using System.Collections.Generic;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: LevelStore.cs
+ * Authors: @sulphurmeow
+ * Description: Tracks all currently indexed levels.
+ */
+
+using System.Collections.Generic;
 using System.Linq;
 
 namespace WeatherGains.General;

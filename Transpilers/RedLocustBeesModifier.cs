@@ -1,4 +1,15 @@
-﻿using System.Collections.Generic;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: RedLocustBeesModifier.cs
+ * Authors: @sulphurmeow
+ * Description: Applies the scrap quality modifier to spawned bee hives using a HarmonyX transpiler.
+ */
+
+using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
 using WeatherGains.Patches;

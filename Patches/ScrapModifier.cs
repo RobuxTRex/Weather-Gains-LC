@@ -1,4 +1,16 @@
-﻿using HarmonyLib;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: ScrapModifier.cs
+ * Authors: @sulphurmeow
+ * Description: Applies the scrap quality and quantity modifiers to active levels from the product of
+ *              the base (weather) and compound (level) modifiers.
+ */
+
+using HarmonyLib;
 
 namespace WeatherGains.Patches;
 

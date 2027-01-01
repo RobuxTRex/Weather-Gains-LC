@@ -1,4 +1,16 @@
-﻿using System;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: BepConfig.cs
+ * Authors: @sulphurmeow
+ * Description: Manages the plugin's configuration file, including binding fields, retrieving values,
+ *              and providing a reliable abstraction for other components of the plugin.
+ */
+
+using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using WeatherGains.General;

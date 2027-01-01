@@ -1,4 +1,15 @@
-﻿using BepInEx;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: Plugin.cs
+ * Authors: @sulphurmeow
+ * Description: Main class and entry point for the plugin. Handles initialisation and patching.
+ */
+
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 

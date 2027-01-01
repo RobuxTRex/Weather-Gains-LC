@@ -1,4 +1,15 @@
-﻿using HarmonyLib;
+﻿/*
+ * Copyright (c) 2027 "Sulphur" (sulphurmeow / RobuxTRex) and Contributors
+ *
+ * This project, and its source, is licensed under the MIT license.
+ * See the LICENSE file in the project root for full license verbatim.
+ *
+ * File: ApparatusModifier.cs
+ * Authors: @sulphurmeow
+ * Description: Applies the scrap quality modifier to the apparatus, if present.
+ */
+
+using HarmonyLib;
 
 namespace WeatherGains.Patches;
 
