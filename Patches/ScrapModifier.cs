@@ -8,8 +8,17 @@ namespace WeatherGains.Patches;
 [HarmonyPatch(typeof(RoundManager))]
 public class ScrapModifier
 {
+    /// <summary>
+    /// The currently applied modifier.
+    /// </summary>
     public static ScrapModifierRawPair ActiveModifier { get; private set; } = new (1f, 1f);
 
+    /// <summary>
+    /// The last modifier to be applied.
+    /// This may or may not be actively in effect.
+    /// </summary>
+    public static ScrapModifierRawPair PreviousModifier { get; private set; } = ActiveModifier;
+    
     /// <summary>
     /// Applies the modifier to this level.
     /// This is executed first so any other mods' modifiers can be calculated correctly.
@@ -24,6 +33,7 @@ public class ScrapModifier
         
         // Apply the modifiers to the level.
         ActiveModifier = modifiers;
+        PreviousModifier = modifiers;
         __instance.scrapAmountMultiplier *= modifiers.QuantityModifier;
         __instance.scrapValueMultiplier *= modifiers.QualityModifier;
         
