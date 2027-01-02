@@ -10,6 +10,7 @@
  */
 
 using System.Collections.Generic;
+using UnityEngine;
 using WeatherGains.General;
 
 namespace WeatherGains;
@@ -115,12 +116,29 @@ public static class ModifierManager
         );
 
         // Retrieve the base modifier for the currently active weather.
-        GetRawModifier<LevelWeatherType>(
-            level.currentWeather,
+        var weatherName = level.currentWeather.ToString().Replace(" ", "");
+        var baseSuccess = GetRawModifier(
+            weatherName,
             type,
             Plugin.BepConfig.WeatherModifiers,
             out var baseModifier
-        ); // We don't care about the result... only the resulting modifier.
+        );
+        // Bind and load the custom weather to the config if not already loaded.
+        if (!baseSuccess)
+        {
+            DebugTools.LogDebug(
+                $"Custom weather type {weatherName} not already loaded - binding it!"
+            );
+
+            var modifierPair = Plugin
+                .BepConfig.BindWeather(weatherName, new ScrapModifierRawPair(1f, 1f))
+                .ToRawPair();
+
+            baseModifier =
+                type == ScrapModifierType.Quality
+                    ? modifierPair.QualityModifier
+                    : modifierPair.QuantityModifier;
+        }
 
         DebugTools.LogDebug($"Retrieved a base modifier of {baseModifier}");
 

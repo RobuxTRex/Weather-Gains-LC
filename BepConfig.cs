@@ -67,7 +67,7 @@ internal class BepConfig
     internal ConfigEntry<int> ConfigVersion;
 
     internal readonly Dictionary<IndexedLevel, ScrapModifierConfigPair> LevelModifiers = [];
-    internal readonly Dictionary<LevelWeatherType, ScrapModifierConfigPair> WeatherModifiers = [];
+    internal readonly Dictionary<string, ScrapModifierConfigPair> WeatherModifiers = [];
 
     private const int Version = 3;
 
@@ -178,23 +178,41 @@ internal class BepConfig
         // Bind base modifiers for each weather type
         foreach (LevelWeatherType weather in Enum.GetValues(typeof(LevelWeatherType)))
         {
-            var defaultModifier = ModifierManager.DefaultWeatherModifier[weather];
+            // Gets the default modifier for this weather type; (1f, 1f) if non-vanilla.
+            // This check is generally unnecessary, but it's best to play it safe!
+            var defaultModifierExists = ModifierManager.DefaultWeatherModifier.TryGetValue(
+                weather,
+                out var defaultModifier
+            );
+            if (!defaultModifierExists)
+                defaultModifier = new ScrapModifierRawPair(1f, 1f);
 
-            WeatherModifiers[weather] = new ScrapModifierConfigPair()
-            {
-                QualityModifier = BindWeatherModifier(
-                    weather,
-                    ScrapModifierType.Quality,
-                    defaultModifier.QualityModifier
-                ),
-                QuantityModifier = BindWeatherModifier(
-                    weather,
-                    ScrapModifierType.Quantity,
-                    defaultModifier.QuantityModifier
-                ),
-            };
+            BindWeather(weather.ToString(), defaultModifier);
         }
     }
+
+    /// <summary>
+    /// Binds the weather type's modifier values in the config.
+    /// </summary>
+    /// <param name="weatherName">The name of the weather type.</param>
+    /// <param name="defaultModifier">The default values of the config entries.</param>
+    internal ScrapModifierConfigPair BindWeather(
+        string weatherName,
+        ScrapModifierRawPair defaultModifier
+    ) =>
+        WeatherModifiers[weatherName] = new ScrapModifierConfigPair()
+        {
+            QualityModifier = BindWeatherModifier(
+                weatherName,
+                ScrapModifierType.Quality,
+                defaultModifier.QualityModifier
+            ),
+            QuantityModifier = BindWeatherModifier(
+                weatherName,
+                ScrapModifierType.Quantity,
+                defaultModifier.QuantityModifier
+            ),
+        };
 
     private ConfigEntry<float> BindLevelModifier(
         IndexedLevel indexedLevel,
@@ -216,7 +234,7 @@ internal class BepConfig
     }
 
     private ConfigEntry<float> BindWeatherModifier(
-        LevelWeatherType weatherType,
+        string weather,
         ScrapModifierType type,
         float defaultValue
     )
@@ -225,10 +243,7 @@ internal class BepConfig
         var typeString = type == ScrapModifierType.Quality ? "value" : "amount";
 
         return _config.Bind(
-            new ConfigDefinition(
-                WeatherSectionLabel,
-                $"{weatherType.ToString()}_{type}_Base_Modifier"
-            ),
+            new ConfigDefinition(WeatherSectionLabel, $"{weather}_{type}_Base_Modifier"),
             defaultValue,
             new ConfigDescription(
                 $"Base modifier for the {typeString} of scrap spawned when this weather is active.",
