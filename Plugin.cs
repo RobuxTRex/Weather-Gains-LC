@@ -16,6 +16,8 @@ using HarmonyLib;
 namespace WeatherGains;
 
 [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
+[BepInIncompatibility("DarthLilo.WeatherBonuses")]
+[BepInIncompatibility("com.github.fredolx.meteomultiplier")]
 public class Plugin : BaseUnityPlugin
 {
     internal static BepConfig BepConfig { get; private set; } = null!;
