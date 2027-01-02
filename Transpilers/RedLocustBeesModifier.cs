@@ -24,8 +24,8 @@ public class RedLocustBeesModifier
 {
     public static float GetHiveQualityModifier()
     {
-        DebugTools.LogDebug($"Active modifier: {ScrapModifier.PreviousModifier.QualityModifier}");
-        return ScrapModifier.PreviousModifier.QualityModifier;
+        DebugTools.LogDebug($"Active modifier: {ScrapModifier.ActiveModifier.QualityModifier}");
+        return ScrapModifier.ActiveModifier.QualityModifier;
     }
 
     [HarmonyPatch("SpawnHiveNearEnemy")]

@@ -12,10 +12,15 @@
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using WeatherGains.Compatability;
 
 namespace WeatherGains;
 
 [BepInPlugin(PluginInfo.Guid, PluginInfo.Name, PluginInfo.Version)]
+[BepInDependency(
+    WeatherRegistryCompat.WeatherRegistryGuid,
+    BepInDependency.DependencyFlags.SoftDependency
+)]
 [BepInIncompatibility("DarthLilo.WeatherBonuses")]
 [BepInIncompatibility("com.github.fredolx.meteomultiplier")]
 public class Plugin : BaseUnityPlugin

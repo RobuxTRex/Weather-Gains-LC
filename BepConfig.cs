@@ -46,7 +46,7 @@ internal struct ScrapModifierConfigPair
     }
 }
 
-internal enum ScrapModifierType
+public enum ScrapModifierType
 {
     /// <summary>
     /// Modifier that impacts the quality of scrap.

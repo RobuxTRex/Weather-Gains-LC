@@ -10,7 +10,6 @@
  */
 
 using System.Collections.Generic;
-using UnityEngine;
 using WeatherGains.General;
 
 namespace WeatherGains;
@@ -39,6 +38,9 @@ public struct ScrapModifierRawPair(float qualityModifier, float quantityModifier
     {
         return $"{QualityModifier}x, {QuantityModifier}";
     }
+
+    public static ScrapModifierRawPair operator *(ScrapModifierRawPair a, ScrapModifierRawPair b) =>
+        new(a.QualityModifier * b.QualityModifier, a.QuantityModifier * b.QuantityModifier);
 }
 
 /// <summary>
@@ -93,7 +95,7 @@ public static class ModifierManager
     /// </summary>
     /// <param name="level">The currently active level.</param>
     /// <returns>The complete modifier pair.</returns>
-    internal static ScrapModifierRawPair GetModifierPairForLevel(SelectableLevel level)
+    public static ScrapModifierRawPair GetModifierPairForLevel(SelectableLevel level)
     {
         return new ScrapModifierRawPair
         {
@@ -109,7 +111,7 @@ public static class ModifierManager
     /// <param name="level">The currently active level.</param>
     /// <param name="type">The type of modifier to retrieve.</param>
     /// <returns>The complete modifier; defaults to 1f if inapplicable.</returns>
-    internal static float GetModifierForLevel(SelectableLevel level, ScrapModifierType type)
+    public static float GetModifierForLevel(SelectableLevel level, ScrapModifierType type)
     {
         DebugTools.LogDebug(
             $"Attempting to get the {type.ToString()} modifier for {level.PlanetName}"

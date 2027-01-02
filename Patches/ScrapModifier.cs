@@ -11,6 +11,7 @@
  */
 
 using HarmonyLib;
+using WeatherGains.Compatability;
 
 namespace WeatherGains.Patches;
 
@@ -26,28 +27,43 @@ public class ScrapModifier
     public static ScrapModifierRawPair ActiveModifier { get; private set; } = new(1f, 1f);
 
     /// <summary>
-    /// The last modifier to be applied.
-    /// This may or may not be actively in effect.
-    /// </summary>
-    public static ScrapModifierRawPair PreviousModifier { get; private set; } = ActiveModifier;
-
-    /// <summary>
     /// Applies the modifier to this level.
-    /// This is executed first so any other mods' modifiers can be calculated correctly.
     /// </summary>
     [HarmonyPatch("SpawnScrapInLevel")]
+    [HarmonyAfter(WeatherRegistryCompat.WeatherRegistryGuid)] // Resets the fucking multiplier!!
+    [HarmonyPriority(Priority.Last)]
     [HarmonyPrefix]
-    [HarmonyPriority(Priority.First)]
     private static void SpawnScrapInLevelPrefix(RoundManager __instance)
     {
         // Get the modifiers for this level.
         var modifiers = ModifierManager.GetModifierPairForLevel(__instance.currentLevel);
 
+        /*
+         * It seems WeatherRegistry also has its own multiplier.
+         * The WeatherGains modifier will simply compound on top of the already present modifier, since
+         * WeatherRegistry also checks for other mods', e.g. BrutalCompany.
+        */
+        if (WeatherRegistryCompat.IsPresent)
+        {
+            // At this point, every other mods' modifiers should have been applied.
+            var currentModifier = new ScrapModifierRawPair(
+                __instance.scrapValueMultiplier,
+                __instance.scrapAmountMultiplier
+            );
+
+            // Apply the currently active modifiers with WeatherGains'.
+            modifiers *= currentModifier;
+
+            Plugin.Logger.LogInfo(
+                "The WeatherRegistry mod was detected! The modifiers in WeatherGains' config have been "
+                    + "multiplied by the ones set by WeatherRegistry."
+            );
+        }
+
         // Apply the modifiers to the level.
         ActiveModifier = modifiers;
-        PreviousModifier = modifiers;
-        __instance.scrapAmountMultiplier *= modifiers.QuantityModifier;
-        __instance.scrapValueMultiplier *= modifiers.QualityModifier;
+        __instance.scrapAmountMultiplier = modifiers.QuantityModifier * 0.4f; // Well done Zeekers?
+        __instance.scrapValueMultiplier = modifiers.QualityModifier;
 
         // Log to output.
         Plugin.Logger.LogMessage(
@@ -67,24 +83,14 @@ public class ScrapModifier
     /// amount, which would corrupt the value.
     /// </summary>
     [HarmonyPatch("SpawnScrapInLevel")]
+    [HarmonyAfter(WeatherRegistryCompat.WeatherRegistryGuid)]
+    [HarmonyPriority(Priority.First)]
     [HarmonyPostfix]
-    [HarmonyPriority(Priority.Last)]
     private static void SpawnScrapInLevelPostfix(RoundManager __instance)
     {
-        // Remove the modifiers from this level.
-        __instance.scrapAmountMultiplier /= ActiveModifier.QuantityModifier;
-        __instance.scrapValueMultiplier /= ActiveModifier.QualityModifier;
-
-        ActiveModifier = new ScrapModifierRawPair(1f, 1f);
-
-        // Log to output.
-        Plugin.Logger.LogMessage(
-            $"Successfully removed modifiers from {__instance.currentLevel.PlanetName}."
-        );
-
-        DebugTools.LogDebug(
-            $"{__instance.currentLevel.PlanetName} new modifier: "
-                + $"{__instance.scrapValueMultiplier}x, {__instance.scrapAmountMultiplier}x."
-        );
+        if (WeatherRegistryCompat.IsPresent)
+            Plugin.Logger.LogInfo(
+                "If WeatherRegistry's values are weird, check your config for both plugins!"
+            );
     }
 }
